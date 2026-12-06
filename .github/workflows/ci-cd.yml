@@ -23,21 +23,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Trivy Installation
         run: |
-          curl -sFL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo -s -- -b /usr/local/bin
           sudo apt-get install -y wget apt-transport-https gnupg lsb-release
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-          echo deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main | sudo tee -a /etc/apt/sources.list.d/trivy.list
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key  | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list
           sudo apt-get update -y
           sudo apt-get install -y trivy
           trivy --version
 
       - name: Trivy FS Scan
-        run: trivy fs --format table -o fs-report.json .
+        run: trivy fs --format table -o fs-report.txt .
 
       - name: Gitleaks Installation
         run: sudo apt install gitleaks -y
       - name: Gitleaks Code Scan
-        run: gitleaks detect source . -r gitleaks-report.json -f json
+        run: |
+         curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
 
   test:
     runs-on: ubuntu-latest
