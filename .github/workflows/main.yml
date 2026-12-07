@@ -110,5 +110,5 @@ jobs:
       with:
         context: .
         push: true
-        tags: Srinivas1836/bankapp:latest
+        tags: ${{ vars.DOCKERHUB_USERNAME }}/bankapp:latest
         file: ./Dockerfile
